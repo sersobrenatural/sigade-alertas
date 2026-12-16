@@ -4,91 +4,203 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>SIGADE - Sistema de Alertas Tempranas</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="/css/styles.css">
 </head>
 <body>
-    <div class="container">
-        <header class="header">
-            <div class="logo">
-                <h1>🚨 SIGADE Alertas</h1>
-                <p>Sistema de Alertas Tempranas - Caja Autónoma de Amortización</p>
+    <!-- Sidebar -->
+    <aside class="sidebar">
+        <div class="logo">
+            <div class="logo-icon">🚨</div>
+            <div class="logo-text">
+                <h1>SIGADE</h1>
+                <span>Alertas</span>
             </div>
-            <div class="header-actions">
-                <span class="status" id="status">Conectando...</span>
-                <button class="btn btn-primary" onclick="cargarDatos()">🔄 Actualizar</button>
-                <button class="btn btn-success" onclick="enviarAlerta()">📧 Enviar Alerta</button>
+        </div>
+
+        <nav class="nav">
+            <a href="#" class="nav-item active">
+                <span class="nav-icon">📊</span>
+                <span>Dashboard</span>
+            </a>
+            <a href="#" class="nav-item">
+                <span class="nav-icon">📅</span>
+                <span>Vencimientos</span>
+            </a>
+            <a href="#" class="nav-item">
+                <span class="nav-icon">💰</span>
+                <span>Comisiones</span>
+            </a>
+            <a href="#" class="nav-item">
+                <span class="nav-icon">📧</span>
+                <span>Historial Alertas</span>
+            </a>
+            <a href="#" class="nav-item">
+                <span class="nav-icon">⚙️</span>
+                <span>Configuración</span>
+            </a>
+        </nav>
+
+        <div class="sidebar-footer">
+            <div class="user-card">
+                <div class="user-avatar">SM</div>
+                <div class="user-info">
+                    <strong>S. Micha</strong>
+                    <span>Administrador</span>
+                </div>
+            </div>
+        </div>
+    </aside>
+
+    <!-- Contenido principal -->
+    <main class="main">
+        <!-- Header -->
+        <header class="topbar">
+            <div class="topbar-left">
+                <h2>Panel de Control</h2>
+                <p class="subtitle">Caja Autónoma de Amortización de la Deuda Pública</p>
+            </div>
+            <div class="topbar-right">
+                <div class="status-badge" id="status">
+                    <span class="status-dot"></span>
+                    <span class="status-text">Conectando...</span>
+                </div>
+                <button class="btn btn-secondary" onclick="cargarDatos()">
+                    <span>🔄</span> Actualizar
+                </button>
+                <button class="btn btn-primary" onclick="enviarAlerta()">
+                    <span>📧</span> Enviar Alerta
+                </button>
             </div>
         </header>
 
-        <div class="cards" id="cards">
-            <div class="card">
-                <h3>Total Vencimientos</h3>
-                <div class="number" id="total">-</div>
+        <!-- KPI Cards -->
+        <section class="kpi-grid">
+            <div class="kpi-card kpi-total">
+                <div class="kpi-icon">📋</div>
+                <div class="kpi-content">
+                    <span class="kpi-label">Total Vencimientos</span>
+                    <span class="kpi-value" id="total">0</span>
+                    <span class="kpi-trend">Próximos 90 días</span>
+                </div>
             </div>
-            <div class="card critico">
-                <h3>Críticos (≤7 días)</h3>
-                <div class="number" id="criticos">-</div>
+
+            <div class="kpi-card kpi-critico">
+                <div class="kpi-icon">🔴</div>
+                <div class="kpi-content">
+                    <span class="kpi-label">Críticos</span>
+                    <span class="kpi-value" id="criticos">0</span>
+                    <span class="kpi-trend">≤ 7 días</span>
+                </div>
             </div>
-            <div class="card alto">
-                <h3>Altos (≤30 días)</h3>
-                <div class="number" id="altos">-</div>
+
+            <div class="kpi-card kpi-alto">
+                <div class="kpi-icon">🟠</div>
+                <div class="kpi-content">
+                    <span class="kpi-label">Altos</span>
+                    <span class="kpi-value" id="altos">0</span>
+                    <span class="kpi-trend">8 - 30 días</span>
+                </div>
             </div>
-            <div class="card medio">
-                <h3>Medios (≤60 días)</h3>
-                <div class="number" id="medios">-</div>
+
+            <div class="kpi-card kpi-medio">
+                <div class="kpi-icon">🔵</div>
+                <div class="kpi-content">
+                    <span class="kpi-label">Medios</span>
+                    <span class="kpi-value" id="medios">0</span>
+                    <span class="kpi-trend">31 - 60 días</span>
+                </div>
             </div>
-        </div>
 
-        <div class="mensaje" id="mensaje"></div>
+            <div class="kpi-card kpi-bajo">
+                <div class="kpi-icon">🟢</div>
+                <div class="kpi-content">
+                    <span class="kpi-label">Bajos</span>
+                    <span class="kpi-value" id="bajos">0</span>
+                    <span class="kpi-trend">61 - 90 días</span>
+                </div>
+            </div>
+        </section>
 
-        <div class="tabs">
-            <button class="tab active" data-tab="vencimientos" onclick="cambiarTab('vencimientos')">
-                Principal e Intereses
-            </button>
-            <button class="tab" data-tab="comisiones" onclick="cambiarTab('comisiones')">
-                Comisiones
-            </button>
-        </div>
+        <!-- Mensajes -->
+        <div class="toast-container" id="mensaje"></div>
 
-        <div class="loading" id="loading">
-            <div class="spinner"></div>
-            <p>Cargando datos desde Oracle...</p>
-        </div>
+        <!-- Tabs -->
+        <section class="content-section">
+            <div class="section-header">
+                <div class="tabs">
+                    <button class="tab active" data-tab="vencimientos">
+                        <span>💵</span> Principal e Intereses
+                    </button>
+                    <button class="tab" data-tab="comisiones">
+                        <span>📊</span> Comisiones
+                    </button>
+                </div>
+                <div class="filters">
+                    <input type="text" id="filtro-instrumento" placeholder="🔍 Buscar instrumento..." class="filter-input">
+                    <select id="filtro-dias" class="filter-select">
+                        <option value="90">Próximos 90 días</option>
+                        <option value="60">Próximos 60 días</option>
+                        <option value="30">Próximos 30 días</option>
+                        <option value="7">Próximos 7 días</option>
+                    </select>
+                </div>
+            </div>
 
-        <div id="tab-vencimientos" class="tab-content">
-            <table id="tabla-vencimientos">
-                <thead>
-                    <tr>
-                        <th>Instrumento</th>
-                        <th>Tramo</th>
-                        <th>Nombre</th>
-                        <th>Fecha</th>
-                        <th class="right">Monto</th>
-                        <th>Moneda</th>
-                        <th>Días</th>
-                    </tr>
-                </thead>
-                <tbody id="cuerpo-vencimientos"></tbody>
-            </table>
-        </div>
+            <!-- Loading -->
+            <div class="loading" id="loading">
+                <div class="spinner"></div>
+                <p>Consultando base de datos Oracle SIGADE...</p>
+            </div>
 
-        <div id="tab-comisiones" class="tab-content hidden">
-            <table id="tabla-comisiones">
-                <thead>
-                    <tr>
-                        <th>Instrumento</th>
-                        <th>Tramo</th>
-                        <th>Nombre</th>
-                        <th>Fecha</th>
-                        <th class="right">Monto</th>
-                        <th>Moneda</th>
-                        <th>Días</th>
-                    </tr>
-                </thead>
-                <tbody id="cuerpo-comisiones"></tbody>
-            </table>
-        </div>
-    </div>
+            <!-- Tabla Vencimientos -->
+            <div id="tab-vencimientos" class="tab-content">
+                <div class="table-wrapper">
+                    <table class="data-table" id="tabla-vencimientos">
+                        <thead>
+                            <tr>
+                                <th>Instrumento</th>
+                                <th>Tramo</th>
+                                <th>Nombre del Préstamo</th>
+                                <th>Fecha Vencimiento</th>
+                                <th class="right">Monto Pendiente</th>
+                                <th>Moneda</th>
+                                <th>Urgencia</th>
+                            </tr>
+                        </thead>
+                        <tbody id="cuerpo-vencimientos"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Tabla Comisiones -->
+            <div id="tab-comisiones" class="tab-content hidden">
+                <div class="table-wrapper">
+                    <table class="data-table" id="tabla-comisiones">
+                        <thead>
+                            <tr>
+                                <th>Instrumento</th>
+                                <th>Tramo</th>
+                                <th>Nombre del Préstamo</th>
+                                <th>Fecha Vencimiento</th>
+                                <th class="right">Monto Pendiente</th>
+                                <th>Moneda</th>
+                                <th>Urgencia</th>
+                            </tr>
+                        </thead>
+                        <tbody id="cuerpo-comisiones"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- Footer -->
+        <footer class="footer">
+            <p>© 2026 Caja Autónoma de Amortización de la Deuda Pública · Sistema de Alertas SIGADE v1.0.0</p>
+        </footer>
+    </main>
 
     <script src="/js/app.js"></script>
 </body>

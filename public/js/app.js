@@ -1,41 +1,47 @@
 /**
- * app.js - Lógica del frontend del Dashboard SIGADE
+ * app.js - Lógica del Dashboard SIGADE
  */
 
 let tabActual = 'vencimientos';
+let datosVencimientos = [];
+let datosComisiones = [];
 
 /**
- * Cargar todos los datos (vencimientos y comisiones)
+ * Cargar todos los datos desde la API
  */
 async function cargarDatos() {
     mostrarLoading(true);
-    limpiarMensaje();
     
     try {
-        // Verificar estado del servidor
+        // Verificar salud del servidor
         const healthRes = await fetch('/api/health');
         const health = await healthRes.json();
         actualizarStatus(health.success);
         
         // Cargar vencimientos
-        const vencRes = await fetch('/api/vencimientos');
+        const dias = document.getElementById('filtro-dias').value || 90;
+        const vencRes = await fetch(`/api/vencimientos?dias=${dias}`);
         const vencData = await vencRes.json();
         
         if (vencData.success) {
+            datosVencimientos = vencData.data;
             actualizarCards(vencData.data);
             renderizarTabla('vencimientos', vencData.data);
         }
         
         // Cargar comisiones
-        const comRes = await fetch('/api/comisiones');
+        const comRes = await fetch(`/api/comisiones?dias=${dias}`);
         const comData = await comRes.json();
         
         if (comData.success) {
+            datosComisiones = comData.data;
             renderizarTabla('comisiones', comData.data);
         }
         
+        mostrarToast('Datos actualizados correctamente', 'success');
+        
     } catch (error) {
-        mostrarMensaje(`❌ Error al cargar datos: ${error.message}`, 'error');
+        mostrarToast(`Error: ${error.message}`, 'error');
         actualizarStatus(false);
     } finally {
         mostrarLoading(false);
@@ -43,61 +49,77 @@ async function cargarDatos() {
 }
 
 /**
- * Renderizar tabla de vencimientos o comisiones
+ * Renderizar tabla con filtros
  */
 function renderizarTabla(tipo, data) {
     const tbody = document.getElementById(`cuerpo-${tipo}`);
-    const tabla = document.getElementById(`tabla-${tipo}`);
-    tbody.innerHTML = '';
+    const filtro = document.getElementById('filtro-instrumento').value.toLowerCase();
     
-    if (!data || data.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="7" style="text-align:center; padding:30px; color:#7f8c8d;">✅ No hay registros en este período</td></tr>';
-        tabla.style.display = 'table';
+    const dataFiltrada = filtro 
+        ? data.filter(row => 
+            String(row[0]).toLowerCase().includes(filtro) ||
+            String(row[5]).toLowerCase().includes(filtro)
+          )
+        : data;
+    
+    if (dataFiltrada.length === 0) {
+        tbody.innerHTML = `
+            <tr>
+                <td colspan="7">
+                    <div class="empty-state">
+                        <div class="empty-state-icon">✅</div>
+                        <p>No hay ${tipo === 'vencimientos' ? 'vencimientos' : 'comisiones'} en este período</p>
+                    </div>
+                </td>
+            </tr>`;
         return;
     }
     
-    data.forEach(row => {
+    tbody.innerHTML = dataFiltrada.map(row => {
         const [inst, tramo, fecha, monto, moneda, nombre, dias] = row;
-        let clase = 'normal';
-        if (dias <= 7) clase = 'critico';
-        else if (dias <= 30) clase = 'alto';
-        else if (dias <= 60) clase = 'medio';
+        const badge = getBadge(dias);
         
-        const tr = document.createElement('tr');
-        tr.innerHTML = `
-            <td><strong>${inst}</strong></td>
-            <td>${tramo}</td>
-            <td>${nombre || 'N/A'}</td>
-            <td>${fecha}</td>
-            <td class="right">${Number(monto).toLocaleString('es-ES', {minimumFractionDigits: 2})}</td>
-            <td>${moneda}</td>
-            <td class="${clase}">${dias} días</td>
-        `;
-        tbody.appendChild(tr);
-    });
-    
-    tabla.style.display = 'table';
+        return `
+            <tr>
+                <td>${inst}</td>
+                <td>${tramo}</td>
+                <td>${nombre || 'N/A'}</td>
+                <td>${fecha}</td>
+                <td class="right">${Number(monto).toLocaleString('es-ES', {minimumFractionDigits: 2})}</td>
+                <td><strong>${moneda}</strong></td>
+                <td>${badge}</td>
+            </tr>`;
+    }).join('');
 }
 
 /**
- * Actualizar las cards del resumen
+ * Generar badge de urgencia según días
+ */
+function getBadge(dias) {
+    if (dias <= 7) return `<span class="badge badge-critico">🔴 ${dias} días</span>`;
+    if (dias <= 30) return `<span class="badge badge-alto">🟠 ${dias} días</span>`;
+    if (dias <= 60) return `<span class="badge badge-medio">🔵 ${dias} días</span>`;
+    return `<span class="badge badge-bajo">🟢 ${dias} días</span>`;
+}
+
+/**
+ * Actualizar KPI cards
  */
 function actualizarCards(vencimientos) {
     document.getElementById('total').textContent = vencimientos.length;
     document.getElementById('criticos').textContent = vencimientos.filter(v => v[6] <= 7).length;
     document.getElementById('altos').textContent = vencimientos.filter(v => v[6] > 7 && v[6] <= 30).length;
     document.getElementById('medios').textContent = vencimientos.filter(v => v[6] > 30 && v[6] <= 60).length;
+    document.getElementById('bajos').textContent = vencimientos.filter(v => v[6] > 60).length;
 }
 
 /**
- * Cambiar entre tabs
+ * Cambiar tab
  */
 function cambiarTab(tab) {
     tabActual = tab;
-    
     document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
     document.querySelector(`[data-tab="${tab}"]`).classList.add('active');
-    
     document.querySelectorAll('.tab-content').forEach(c => c.classList.add('hidden'));
     document.getElementById(`tab-${tab}`).classList.remove('hidden');
 }
@@ -106,19 +128,19 @@ function cambiarTab(tab) {
  * Enviar alerta por email
  */
 async function enviarAlerta() {
-    mostrarMensaje('⏳ Enviando alerta por email...', 'info');
+    mostrarToast('Enviando alerta por email...', 'info');
     
     try {
         const res = await fetch('/api/enviar-alerta', { method: 'POST' });
         const data = await res.json();
         
         if (data.success) {
-            mostrarMensaje(`✅ ${data.mensaje}`, 'success');
+            mostrarToast(`✅ ${data.mensaje}`, 'success');
         } else {
-            mostrarMensaje(`❌ ${data.error}`, 'error');
+            mostrarToast(`❌ ${data.error}`, 'error');
         }
     } catch (error) {
-        mostrarMensaje(`❌ Error: ${error.message}`, 'error');
+        mostrarToast(`Error: ${error.message}`, 'error');
     }
 }
 
@@ -129,21 +151,42 @@ function mostrarLoading(show) {
     document.getElementById('loading').style.display = show ? 'block' : 'none';
 }
 
-function mostrarMensaje(texto, tipo) {
-    const msg = document.getElementById('mensaje');
-    msg.innerHTML = `<div class="${tipo}">${texto}</div>`;
-    setTimeout(() => { msg.innerHTML = ''; }, 10000);
-}
-
-function limpiarMensaje() {
-    document.getElementById('mensaje').innerHTML = '';
+function mostrarToast(texto, tipo = 'info') {
+    const container = document.getElementById('mensaje');
+    const toast = document.createElement('div');
+    toast.className = `toast ${tipo}`;
+    toast.innerHTML = texto;
+    container.appendChild(toast);
+    
+    setTimeout(() => {
+        toast.style.animation = 'slideIn 0.3s ease reverse';
+        setTimeout(() => toast.remove(), 300);
+    }, 4000);
 }
 
 function actualizarStatus(ok) {
     const status = document.getElementById('status');
-    status.textContent = ok ? '✅ Conectado' : '❌ Desconectado';
-    status.className = `status ${ok ? 'ok' : 'error'}`;
+    status.className = `status-badge ${ok ? 'ok' : 'error'}`;
+    status.querySelector('.status-text').textContent = ok ? 'Conectado a Oracle' : 'Sin conexión';
 }
 
-// Cargar datos al iniciar
-document.addEventListener('DOMContentLoaded', cargarDatos);
+/**
+ * Event Listeners
+ */
+document.addEventListener('DOMContentLoaded', () => {
+    cargarDatos();
+    
+    // Filtro en tiempo real
+    document.getElementById('filtro-instrumento').addEventListener('input', () => {
+        renderizarTabla('vencimientos', datosVencimientos);
+        renderizarTabla('comisiones', datosComisiones);
+    });
+    
+    // Cambio de días
+    document.getElementById('filtro-dias').addEventListener('change', cargarDatos);
+    
+    // Tabs
+    document.querySelectorAll('.tab').forEach(tab => {
+        tab.addEventListener('click', () => cambiarTab(tab.dataset.tab));
+    });
+});
