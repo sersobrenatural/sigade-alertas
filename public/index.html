@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SIGADE - Sistema de Alertas Tempranas</title>
+    <link rel="stylesheet" href="/css/styles.css">
+</head>
+<body>
+    <div class="container">
+        <header class="header">
+            <div class="logo">
+                <h1>🚨 SIGADE Alertas</h1>
+                <p>Sistema de Alertas Tempranas - Caja Autónoma de Amortización</p>
+            </div>
+            <div class="header-actions">
+                <span class="status" id="status">Conectando...</span>
+                <button class="btn btn-primary" onclick="cargarDatos()">🔄 Actualizar</button>
+                <button class="btn btn-success" onclick="enviarAlerta()">📧 Enviar Alerta</button>
+            </div>
+        </header>
+
+        <div class="cards" id="cards">
+            <div class="card">
+                <h3>Total Vencimientos</h3>
+                <div class="number" id="total">-</div>
+            </div>
+            <div class="card critico">
+                <h3>Críticos (≤7 días)</h3>
+                <div class="number" id="criticos">-</div>
+            </div>
+            <div class="card alto">
+                <h3>Altos (≤30 días)</h3>
+                <div class="number" id="altos">-</div>
+            </div>
+            <div class="card medio">
+                <h3>Medios (≤60 días)</h3>
+                <div class="number" id="medios">-</div>
+            </div>
+        </div>
+
+        <div class="mensaje" id="mensaje"></div>
+
+        <div class="tabs">
+            <button class="tab active" data-tab="vencimientos" onclick="cambiarTab('vencimientos')">
+                Principal e Intereses
+            </button>
+            <button class="tab" data-tab="comisiones" onclick="cambiarTab('comisiones')">
+                Comisiones
+            </button>
+        </div>
+
+        <div class="loading" id="loading">
+            <div class="spinner"></div>
+            <p>Cargando datos desde Oracle...</p>
+        </div>
+
+        <div id="tab-vencimientos" class="tab-content">
+            <table id="tabla-vencimientos">
+                <thead>
+                    <tr>
+                        <th>Instrumento</th>
+                        <th>Tramo</th>
+                        <th>Nombre</th>
+                        <th>Fecha</th>
+                        <th class="right">Monto</th>
+                        <th>Moneda</th>
+                        <th>Días</th>
+                    </tr>
+                </thead>
+                <tbody id="cuerpo-vencimientos"></tbody>
+            </table>
+        </div>
+
+        <div id="tab-comisiones" class="tab-content hidden">
+            <table id="tabla-comisiones">
+                <thead>
+                    <tr>
+                        <th>Instrumento</th>
+                        <th>Tramo</th>
+                        <th>Nombre</th>
+                        <th>Fecha</th>
+                        <th class="right">Monto</th>
+                        <th>Moneda</th>
+                        <th>Días</th>
+                    </tr>
+                </thead>
+                <tbody id="cuerpo-comisiones"></tbody>
+            </table>
+        </div>
+    </div>
+
+    <script src="/js/app.js"></script>
+</body>
+</html>
