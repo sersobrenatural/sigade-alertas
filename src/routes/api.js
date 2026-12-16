@@ -78,13 +78,10 @@ router.get('/resumen', async (req, res) => {
     }
 });
 
-/**
- * POST /api/enviar-alerta
- * Enviar alerta por email manualmente
- */
+// POST /api/enviar-alerta
 router.post('/enviar-alerta', async (req, res) => {
     try {
-        const resultado = await emailService.enviarAlertaDiaria();
+        const resultado = await emailService.enviarAlertaInteligente();
         res.json({ 
             success: true, 
             mensaje: resultado 
@@ -121,6 +118,41 @@ router.get('/health', async (req, res) => {
             error: error.message
         });
     }
+});
+
+/**
+ * GET /api/config
+ * Devuelve la configuración del sistema (SIN credenciales sensibles)
+ */
+router.get('/config', (req, res) => {
+    res.json({
+        success: true,
+        config: {
+            // Base de datos (sin password)
+            database: {
+                host: process.env.ORACLE_HOST,
+                port: process.env.ORACLE_PORT,
+                sid: process.env.ORACLE_SID,
+                user: process.env.ORACLE_USER
+            },
+            // Email (sin password)
+            email: {
+                smtpHost: process.env.SMTP_HOST,
+                smtpPort: process.env.SMTP_PORT,
+                smtpUser: process.env.SMTP_USER,
+                emailTo: process.env.EMAIL_TO,
+                emailFrom: process.env.EMAIL_FROM
+            },
+            // Aplicación
+            app: {
+                port: process.env.APP_PORT,
+                alertDays: process.env.ALERT_DAYS,
+                env: process.env.NODE_ENV,
+                nodeVersion: process.version,
+                appVersion: 'v1.0.0'
+            }
+        }
+    });
 });
 
 module.exports = router;

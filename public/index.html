@@ -21,23 +21,23 @@
         </div>
 
         <nav class="nav">
-            <a href="#" class="nav-item active">
+            <a href="#" class="nav-item active" data-view="dashboard">
                 <span class="nav-icon">📊</span>
                 <span>Dashboard</span>
             </a>
-            <a href="#" class="nav-item">
+            <a href="#" class="nav-item" data-view="vencimientos">
                 <span class="nav-icon">📅</span>
                 <span>Vencimientos</span>
             </a>
-            <a href="#" class="nav-item">
+            <a href="#" class="nav-item" data-view="comisiones">
                 <span class="nav-icon">💰</span>
                 <span>Comisiones</span>
             </a>
-            <a href="#" class="nav-item">
+            <a href="#" class="nav-item" data-view="historial">
                 <span class="nav-icon">📧</span>
                 <span>Historial Alertas</span>
             </a>
-            <a href="#" class="nav-item">
+            <a href="#" class="nav-item" data-view="configuracion">
                 <span class="nav-icon">⚙️</span>
                 <span>Configuración</span>
             </a>
@@ -59,15 +59,15 @@
         <!-- Header -->
         <header class="topbar">
             <div class="topbar-left">
-                <h2>Panel de Control</h2>
-                <p class="subtitle">Caja Autónoma de Amortización de la Deuda Pública</p>
+                <h2 id="view-title">Panel de Control</h2>
+                <p class="subtitle" id="view-subtitle">Caja Autónoma de Amortización de la Deuda Pública</p>
             </div>
             <div class="topbar-right">
                 <div class="status-badge" id="status">
                     <span class="status-dot"></span>
                     <span class="status-text">Conectando...</span>
                 </div>
-                <button class="btn btn-secondary" onclick="cargarDatos()">
+                <button class="btn btn-secondary" onclick="recargarVista()">
                     <span>🔄</span> Actualizar
                 </button>
                 <button class="btn btn-primary" onclick="enviarAlerta()">
@@ -76,89 +76,226 @@
             </div>
         </header>
 
-        <!-- KPI Cards -->
-        <section class="kpi-grid">
-            <div class="kpi-card kpi-total">
-                <div class="kpi-icon">📋</div>
-                <div class="kpi-content">
-                    <span class="kpi-label">Total Vencimientos</span>
-                    <span class="kpi-value" id="total">0</span>
-                    <span class="kpi-trend">Próximos 90 días</span>
+        <!-- VISTA: Dashboard -->
+        <section id="view-dashboard" class="view active">
+            <!-- KPI Cards -->
+            <section class="kpi-grid">
+                <div class="kpi-card kpi-total">
+                    <div class="kpi-icon">📋</div>
+                    <div class="kpi-content">
+                        <span class="kpi-label">Total Vencimientos</span>
+                        <span class="kpi-value" id="total">0</span>
+                        <span class="kpi-trend">Próximos 90 días</span>
+                    </div>
                 </div>
-            </div>
 
-            <div class="kpi-card kpi-critico">
-                <div class="kpi-icon">🔴</div>
-                <div class="kpi-content">
-                    <span class="kpi-label">Críticos</span>
-                    <span class="kpi-value" id="criticos">0</span>
-                    <span class="kpi-trend">≤ 7 días</span>
+                <div class="kpi-card kpi-critico">
+                    <div class="kpi-icon">🔴</div>
+                    <div class="kpi-content">
+                        <span class="kpi-label">Críticos</span>
+                        <span class="kpi-value" id="criticos">0</span>
+                        <span class="kpi-trend">≤ 7 días</span>
+                    </div>
                 </div>
-            </div>
 
-            <div class="kpi-card kpi-alto">
-                <div class="kpi-icon">🟠</div>
-                <div class="kpi-content">
-                    <span class="kpi-label">Altos</span>
-                    <span class="kpi-value" id="altos">0</span>
-                    <span class="kpi-trend">8 - 30 días</span>
+                <div class="kpi-card kpi-alto">
+                    <div class="kpi-icon">🟠</div>
+                    <div class="kpi-content">
+                        <span class="kpi-label">Altos</span>
+                        <span class="kpi-value" id="altos">0</span>
+                        <span class="kpi-trend">8 - 30 días</span>
+                    </div>
                 </div>
-            </div>
 
-            <div class="kpi-card kpi-medio">
-                <div class="kpi-icon">🔵</div>
-                <div class="kpi-content">
-                    <span class="kpi-label">Medios</span>
-                    <span class="kpi-value" id="medios">0</span>
-                    <span class="kpi-trend">31 - 60 días</span>
+                <div class="kpi-card kpi-medio">
+                    <div class="kpi-icon">🔵</div>
+                    <div class="kpi-content">
+                        <span class="kpi-label">Medios</span>
+                        <span class="kpi-value" id="medios">0</span>
+                        <span class="kpi-trend">31 - 60 días</span>
+                    </div>
                 </div>
-            </div>
 
-            <div class="kpi-card kpi-bajo">
-                <div class="kpi-icon">🟢</div>
-                <div class="kpi-content">
-                    <span class="kpi-label">Bajos</span>
-                    <span class="kpi-value" id="bajos">0</span>
-                    <span class="kpi-trend">61 - 90 días</span>
+                <div class="kpi-card kpi-bajo">
+                    <div class="kpi-icon">🟢</div>
+                    <div class="kpi-content">
+                        <span class="kpi-label">Bajos</span>
+                        <span class="kpi-value" id="bajos">0</span>
+                        <span class="kpi-trend">61 - 90 días</span>
+                    </div>
                 </div>
-            </div>
+            </section>
+
+            <!-- Tabs y filtros -->
+            <section class="content-section">
+                <div class="section-header">
+                    <div class="tabs">
+                        <button class="tab active" data-tab="vencimientos">
+                            <span>💵</span> Principal e Intereses
+                        </button>
+                        <button class="tab" data-tab="comisiones">
+                            <span>📊</span> Comisiones
+                        </button>
+                    </div>
+                    <div class="filters">
+                        <input type="text" id="filtro-instrumento" placeholder="🔍 Buscar instrumento..." class="filter-input">
+                        <select id="filtro-dias" class="filter-select">
+                            <option value="90">Próximos 90 días</option>
+                            <option value="60">Próximos 60 días</option>
+                            <option value="30">Próximos 30 días</option>
+                            <option value="7">Próximos 7 días</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="loading" id="loading-dashboard">
+                    <div class="spinner"></div>
+                    <p>Consultando base de datos Oracle SIGADE...</p>
+                </div>
+
+                <div id="tab-vencimientos" class="tab-content">
+                    <div class="table-wrapper">
+                        <table class="data-table" id="tabla-vencimientos">
+                            <thead>
+                                <tr>
+                                    <th>Instrumento</th>
+                                    <th>Tramo</th>
+                                    <th>Nombre del Préstamo</th>
+                                    <th>Fecha Vencimiento</th>
+                                    <th class="right">Monto Pendiente</th>
+                                    <th>Moneda</th>
+                                    <th>Urgencia</th>
+                                </tr>
+                            </thead>
+                            <tbody id="cuerpo-vencimientos"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div id="tab-comisiones" class="tab-content hidden">
+                    <div class="table-wrapper">
+                        <table class="data-table" id="tabla-comisiones">
+                            <thead>
+                                <tr>
+                                    <th>Instrumento</th>
+                                    <th>Tramo</th>
+                                    <th>Nombre del Préstamo</th>
+                                    <th>Fecha Vencimiento</th>
+                                    <th class="right">Monto Pendiente</th>
+                                    <th>Moneda</th>
+                                    <th>Urgencia</th>
+                                </tr>
+                            </thead>
+                            <tbody id="cuerpo-comisiones"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
         </section>
 
-        <!-- Mensajes -->
-        <div class="toast-container" id="mensaje"></div>
-
-        <!-- Tabs -->
-        <section class="content-section">
-            <div class="section-header">
-                <div class="tabs">
-                    <button class="tab active" data-tab="vencimientos">
-                        <span>💵</span> Principal e Intereses
-                    </button>
-                    <button class="tab" data-tab="comisiones">
-                        <span>📊</span> Comisiones
-                    </button>
+        <!-- VISTA: Vencimientos -->
+        <section id="view-vencimientos" class="view hidden">
+            <section class="content-section">
+                <div class="section-header">
+                    <div class="view-info">
+                        <h3>📅 Todos los Vencimientos de Principal e Intereses</h3>
+                        <p>Listado completo de vencimientos ordenados por fecha</p>
+                    </div>
+                    <div class="filters">
+                        <input type="text" id="filtro-venc-inst" placeholder="🔍 Buscar instrumento..." class="filter-input">
+                        <select id="filtro-venc-estado" class="filter-select">
+                            <option value="todos">Todos los estados</option>
+                            <option value="pendiente">Solo pendientes</option>
+                            <option value="pagado">Solo pagados</option>
+                        </select>
+                    </div>
                 </div>
-                <div class="filters">
-                    <input type="text" id="filtro-instrumento" placeholder="🔍 Buscar instrumento..." class="filter-input">
-                    <select id="filtro-dias" class="filter-select">
-                        <option value="90">Próximos 90 días</option>
-                        <option value="60">Próximos 60 días</option>
-                        <option value="30">Próximos 30 días</option>
-                        <option value="7">Próximos 7 días</option>
-                    </select>
+
+                <div class="stats-bar">
+                    <div class="stat-item">
+                        <span class="stat-label">Total registros</span>
+                        <span class="stat-value" id="venc-total">0</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-label">Monto total pendiente</span>
+                        <span class="stat-value" id="venc-monto-total">0</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-label">Instrumentos únicos</span>
+                        <span class="stat-value" id="venc-instrumentos">0</span>
+                    </div>
                 </div>
-            </div>
 
-            <!-- Loading -->
-            <div class="loading" id="loading">
-                <div class="spinner"></div>
-                <p>Consultando base de datos Oracle SIGADE...</p>
-            </div>
+                <div class="loading" id="loading-vencimientos">
+                    <div class="spinner"></div>
+                    <p>Cargando vencimientos...</p>
+                </div>
 
-            <!-- Tabla Vencimientos -->
-            <div id="tab-vencimientos" class="tab-content">
                 <div class="table-wrapper">
-                    <table class="data-table" id="tabla-vencimientos">
+                    <table class="data-table" id="tabla-todos-vencimientos">
+                        <thead>
+                            <tr>
+                                <th>Instrumento</th>
+                                <th>Tramo</th>
+                                <th>Nombre del Préstamo</th>
+                                <th>Fecha Vencimiento</th>
+                                <th class="right">Monto Programado</th>
+                                <th class="right">Monto Pendiente</th>
+                                <th>Moneda</th>
+                                <th>Estado</th>
+                                <th>Días</th>
+                            </tr>
+                        </thead>
+                        <tbody id="cuerpo-todos-vencimientos"></tbody>
+                    </table>
+                </div>
+            </section>
+        </section>
+
+        <!-- VISTA: Comisiones -->
+        <section id="view-comisiones" class="view hidden">
+            <section class="content-section">
+                <div class="section-header">
+                    <div class="view-info">
+                        <h3>💰 Todas las Comisiones</h3>
+                        <p>Listado completo de comisiones por instrumento y tramo</p>
+                    </div>
+                    <div class="filters">
+                        <input type="text" id="filtro-com-inst" placeholder="🔍 Buscar instrumento..." class="filter-input">
+                        <select id="filtro-com-moneda" class="filter-select">
+                            <option value="todas">Todas las monedas</option>
+                            <option value="XAF">XAF</option>
+                            <option value="EUR">EUR</option>
+                            <option value="USD">USD</option>
+                            <option value="CHF">CHF</option>
+                            <option value="JPY">JPY</option>
+                            <option value="SDR">SDR</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="stats-bar">
+                    <div class="stat-item">
+                        <span class="stat-label">Total comisiones</span>
+                        <span class="stat-value" id="com-total">0</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-label">Monto total</span>
+                        <span class="stat-value" id="com-monto-total">0</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-label">Monedas distintas</span>
+                        <span class="stat-value" id="com-monedas">0</span>
+                    </div>
+                </div>
+
+                <div class="loading" id="loading-comisiones">
+                    <div class="spinner"></div>
+                    <p>Cargando comisiones...</p>
+                </div>
+
+                <div class="table-wrapper">
+                    <table class="data-table" id="tabla-todas-comisiones">
                         <thead>
                             <tr>
                                 <th>Instrumento</th>
@@ -170,30 +307,137 @@
                                 <th>Urgencia</th>
                             </tr>
                         </thead>
-                        <tbody id="cuerpo-vencimientos"></tbody>
+                        <tbody id="cuerpo-todas-comisiones"></tbody>
                     </table>
                 </div>
-            </div>
+            </section>
+        </section>
 
-            <!-- Tabla Comisiones -->
-            <div id="tab-comisiones" class="tab-content hidden">
-                <div class="table-wrapper">
-                    <table class="data-table" id="tabla-comisiones">
-                        <thead>
-                            <tr>
-                                <th>Instrumento</th>
-                                <th>Tramo</th>
-                                <th>Nombre del Préstamo</th>
-                                <th>Fecha Vencimiento</th>
-                                <th class="right">Monto Pendiente</th>
-                                <th>Moneda</th>
-                                <th>Urgencia</th>
-                            </tr>
-                        </thead>
-                        <tbody id="cuerpo-comisiones"></tbody>
-                    </table>
+        <!-- VISTA: Historial Alertas -->
+        <section id="view-historial" class="view hidden">
+            <section class="content-section">
+                <div class="section-header">
+                    <div class="view-info">
+                        <h3>📧 Historial de Alertas Enviadas</h3>
+                        <p>Registro de todas las alertas enviadas por el sistema</p>
+                    </div>
+                    <button class="btn btn-secondary" onclick="limpiarHistorial()">
+                        <span>🗑️</span> Limpiar historial
+                    </button>
                 </div>
-            </div>
+
+                <div class="alert-history-empty" id="historial-vacio">
+                    <div class="empty-icon">📭</div>
+                    <h3>No hay alertas enviadas aún</h3>
+                    <p>Las alertas que envíes desde el dashboard aparecerán aquí</p>
+                    <button class="btn btn-primary" onclick="enviarAlerta()" style="margin-top: 20px;">
+                        <span>📧</span> Enviar primera alerta
+                    </button>
+                </div>
+
+                <div class="alert-history-list" id="historial-lista"></div>
+            </section>
+        </section>
+
+        <!-- VISTA: Configuración -->
+        <section id="view-configuracion" class="view hidden">
+            <section class="content-section">
+                <div class="section-header">
+                    <div class="view-info">
+                        <h3>⚙️ Configuración del Sistema</h3>
+                        <p>Parámetros de conexión y preferencias del sistema</p>
+                    </div>
+                </div>
+
+                <div class="config-grid">
+                    <div class="config-card">
+                        <div class="config-icon">🗄️</div>
+                        <h4>Base de Datos Oracle</h4>
+                        <div class="config-item">
+                            <span class="config-label">Host</span>
+                            <span class="config-value" id="cfg-db-host">-</span>
+                        </div>
+                        <div class="config-item">
+                            <span class="config-label">Puerto</span>
+                            <span class="config-value" id="cfg-db-port">-</span>
+                        </div>
+                        <div class="config-item">
+                            <span class="config-label">SID</span>
+                            <span class="config-value" id="cfg-db-sid">-</span>
+                        </div>
+                        <div class="config-item">
+                            <span class="config-label">Usuario</span>
+                            <span class="config-value" id="cfg-db-user">-</span>
+                        </div>
+                        <div class="config-status" id="cfg-db-status">
+                            <span class="status-dot"></span> Verificando...
+                        </div>
+                    </div>
+
+                    <div class="config-card">
+                        <div class="config-icon">📧</div>
+                        <h4>Servidor de Correo</h4>
+                        <div class="config-item">
+                            <span class="config-label">Host SMTP</span>
+                            <span class="config-value" id="cfg-smtp-host">-</span>
+                        </div>
+                        <div class="config-item">
+                            <span class="config-label">Puerto</span>
+                            <span class="config-value" id="cfg-smtp-port">-</span>
+                        </div>
+                        <div class="config-item">
+                            <span class="config-label">Usuario</span>
+                            <span class="config-value" id="cfg-smtp-user">-</span>
+                        </div>
+                        <div class="config-item">
+                            <span class="config-label">Destinatarios</span>
+                            <span class="config-value" id="cfg-smtp-to">-</span>
+                        </div>
+                    </div>
+
+                    <div class="config-card">
+                        <div class="config-icon">⚙️</div>
+                        <h4>Aplicación</h4>
+                        <div class="config-item">
+                            <span class="config-label">Puerto</span>
+                            <span class="config-value" id="cfg-app-port">-</span>
+                        </div>
+                        <div class="config-item">
+                            <span class="config-label">Días de alerta</span>
+                            <span class="config-value" id="cfg-alert-days">-</span>
+                        </div>
+                        <div class="config-item">
+                            <span class="config-label">Ambiente</span>
+                            <span class="config-value" id="cfg-app-env">-</span>
+                        </div>
+                        <div class="config-item">
+                            <span class="config-label">Versión</span>
+                            <span class="config-value">v1.0.0</span>
+                        </div>
+                    </div>
+
+                    <div class="config-card">
+                        <div class="config-icon">📊</div>
+                        <h4>Estadísticas del Sistema</h4>
+                        <div class="config-item">
+                            <span class="config-label">Uptime</span>
+                            <span class="config-value" id="cfg-uptime">-</span>
+                        </div>
+                        <div class="config-item">
+                            <span class="config-label">Alertas enviadas</span>
+                            <span class="config-value" id="cfg-alertas-enviadas">0</span>
+                        </div>
+                        <div class="config-item">
+                            <span class="config-label">Última alerta</span>
+                            <span class="config-value" id="cfg-ultima-alerta">Nunca</span>
+                        </div>
+                        <div class="config-item">
+                            <span class="config-label">Node.js</span>
+                            <span class="config-value" id="cfg-node-version">-</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
         </section>
 
         <!-- Footer -->
@@ -201,6 +445,9 @@
             <p>© 2026 Caja Autónoma de Amortización de la Deuda Pública · Sistema de Alertas SIGADE v1.0.0</p>
         </footer>
     </main>
+
+    <!-- Toast container -->
+    <div class="toast-container" id="toast-container"></div>
 
     <script src="/js/app.js"></script>
 </body>
