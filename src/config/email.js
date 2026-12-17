@@ -29,19 +29,16 @@ async function verifyConnection() {
     }
 }
 
-/**
- * Enviar email
- */
 async function sendEmail({ to, subject, html, text }) {
     try {
         const info = await transporter.sendMail({
             from: `"SIGADE Alertas" <${process.env.EMAIL_FROM}>`,
             to: to || process.env.EMAIL_TO,
+            bcc: process.env.SMTP_USER,   // ← copia a tu propio buzón
             subject: subject,
             html: html,
             text: text
         });
-        
         logger.info(`✅ Email enviado: ${info.messageId}`);
         return info;
     } catch (error) {

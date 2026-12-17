@@ -41,9 +41,6 @@ function getNivel(dias) {
     return 'BAJO';
 }
 
-/**
- * Comparar estado actual con anterior y detectar cambios
- */
 function detectarCambios(vencimientosActuales, estadoAnterior) {
     const cambios = {
         nuevosCriticos: [],
@@ -53,10 +50,20 @@ function detectarCambios(vencimientosActuales, estadoAnterior) {
         hayCambios: false
     };
 
-    // Si es la primera ejecución, no hay cambios que detectar
+    // Si es la primera ejecución, convertir arrays a objetos
     if (!estadoAnterior.lastCheck) {
         cambios.hayCambios = true;
-        cambios.nuevosCriticos = vencimientosActuales.filter(v => v[6] <= 7);
+        cambios.nuevosCriticos = vencimientosActuales
+            .filter(v => v[6] <= 7)
+            .map(v => ({
+                instrumento: v[0],
+                tramo: v[1],
+                fecha: v[2],
+                monto: v[3],
+                moneda: v[4],
+                nombre: v[5],
+                dias: v[6]
+            }));
         return cambios;
     }
 
@@ -74,7 +81,7 @@ function detectarCambios(vencimientosActuales, estadoAnterior) {
         const vAnterior = mapaAnterior.get(key);
 
         if (!vAnterior) {
-            // Nuevo vencimiento
+            // Nuevo vencimiento - convertir a objeto
             if (dias <= 7) {
                 cambios.nuevosCriticos.push({
                     instrumento: inst,
@@ -114,7 +121,6 @@ function detectarCambios(vencimientosActuales, estadoAnterior) {
 
     return cambios;
 }
-
 /**
  * Verificar si es día de resumen semanal (lunes)
  */
